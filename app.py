@@ -10,54 +10,13 @@ def load_keys():
     with open(KEYS_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def save_keys(keys):
-    with open(KEYS_FILE, "w", encoding="utf-8") as f:
-        json.dump(keys, f, ensure_ascii=False, indent=2)
-
 @app.route("/check")
 def check():
     key = request.args.get("key", "")
-    user_id = request.args.get("userid", "")
-
     keys = load_keys()
-    if key not in keys:
-        return jsonify({"valid": False, "reason": "not_found"})
-
-    entry = keys[key]
-    if not entry.get("active", True):
-        return jsonify({"valid": False, "reason": "revoked"})
-
-    bound = entry.get("userid")
-    if not bound:
-        entry["userid"] = user_id
-        keys[key] = entry
-        save_keys(keys)
-        return jsonify({"valid": True, "bound": True})
-
-    if bound != user_id:
-        return jsonify({"valid": False, "reason": "wrong_user"})
-
-    return jsonify({"valid": True})
-
-@app.route("/add")
-def add():
-    key = request.args.get("key", "")
-    if not key:
-        return jsonify({"ok": False, "reason": "no_key"})
-    keys = load_keys()
-    keys[key] = {"active": True}
-    save_keys(keys)
-    return jsonify({"ok": True})
-
-@app.route("/revoke")
-def revoke():
-    key = request.args.get("key", "")
-    keys = load_keys()
-    if key in keys:
-        keys[key]["active"] = False
-        save_keys(keys)
-        return jsonify({"ok": True})
-    return jsonify({"ok": False, "reason": "not_found"})
+    if key in keys and keys[key].get("active"):
+        return jsonify({"valid": True})
+    return jsonify({"valid": False, "reason": "invalid"})
 
 @app.route("/ping")
 def ping():
