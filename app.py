@@ -29,7 +29,6 @@ def check():
 
     bound = entry.get("userid")
     if not bound:
-        # 初回認証: このRobloxアカウントに紐付ける
         entry["userid"] = user_id
         keys[key] = entry
         save_keys(keys)
@@ -42,7 +41,6 @@ def check():
 
 @app.route("/add")
 def add():
-    # 管理用（あとでBotから呼ぶ。今はシークレット無し）
     key = request.args.get("key", "")
     if not key:
         return jsonify({"ok": False, "reason": "no_key"})
